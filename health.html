@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Stacie — Health</title>
+<link rel="stylesheet" href="style.css"/>
+<style>
+.health-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; margin-bottom: 28px; }
+.h-card { background: var(--white); border-radius: var(--r); padding: 22px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-soft); transition: transform 0.2s; }
+.h-card:hover { transform: translateY(-2px); }
+.h-cat { font-family:'Playfair Display',serif; font-size: 16px; font-weight: 700; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid var(--yellow-s); }
+.h-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.h-list li { font-size: 13px; color: var(--mid); padding-left: 16px; position: relative; line-height: 1.5; }
+.h-list li::before { content: '✦'; position: absolute; left: 0; color: var(--pink-d); font-size: 9px; top: 3px; }
+.tracker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr)); gap: 12px; }
+.t-card { background: var(--white); border-radius: var(--r-sm); padding: 18px 14px; text-align: center; border: 1.5px solid var(--border-soft); cursor: pointer; transition: all 0.2s; box-shadow: var(--shadow-sm); user-select: none; }
+.t-card:hover { border-color: var(--yellow); }
+.t-card.done { background: linear-gradient(135deg, var(--yellow-s), var(--pink-s)); border-color: var(--yellow); }
+.t-card.done .t-label { color: var(--charcoal); font-weight: 600; }
+.t-icon { font-size: 26px; display: block; margin-bottom: 8px; }
+.t-label { font-size: 12px; color: var(--mid); font-weight: 500; }
+.t-check { font-size: 10px; color: var(--pink-d); margin-top: 4px; font-weight: 700; }
+.streak-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 28px; }
+.streak-card { background: var(--white); border-radius: var(--r-sm); padding: 18px; text-align: center; box-shadow: var(--shadow-sm); border: 1px solid var(--border-soft); }
+.streak-num { font-family:'Playfair Display',serif; font-size: 28px; font-weight: 900; color: var(--charcoal); }
+.streak-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+@media(max-width:1000px) { .health-grid { grid-template-columns: repeat(2,1fr); } }
+@media(max-width:650px) { .health-grid,.streak-row { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<nav class="topnav">
+  <a class="nav-logo" href="index.html"><div class="nav-logo-mark">S</div><div><span class="nav-logo-name">Stacie</span><span class="nav-logo-sub">Empire OS</span></div></a>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link"><span class="nl-icon">✦</span> Overview</a>
+    <a href="goals.html" class="nav-link"><span class="nl-icon">◎</span> Goals</a>
+    <a href="content.html" class="nav-link"><span class="nl-icon">▷</span> Content</a>
+    <a href="health.html" class="nav-link active"><span class="nl-icon">◇</span> Health</a>
+    <a href="finance.html" class="nav-link"><span class="nl-icon">◈</span> Finance</a>
+    <a href="school.html" class="nav-link"><span class="nl-icon">◑</span> School</a>
+    <a href="todo.html" class="nav-link"><span class="nl-icon">□</span> To-Do</a>
+    <a href="calendar.html" class="nav-link"><span class="nl-icon">▦</span> Calendar</a>
+  </div>
+  <div class="nav-right"><span class="nav-date" id="navDate"></span><div class="nav-avatar">SJ</div><button class="hamburger" id="hamburger">☰</button></div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html" class="nav-link">✦ Overview</a><a href="goals.html" class="nav-link">◎ Goals</a>
+  <a href="content.html" class="nav-link">▷ Content</a><a href="health.html" class="nav-link active">◇ Health</a>
+  <a href="finance.html" class="nav-link">◈ Finance</a><a href="school.html" class="nav-link">◑ School</a>
+  <a href="todo.html" class="nav-link">□ To-Do</a><a href="calendar.html" class="nav-link">▦ Calendar</a>
+</div>
+
+<div class="hero-strip">
+  <div class="hero-text"><h1>Health <em>& Glow-Up</em></h1><p>Your body is your first business. Treat it like a billion-dollar one.</p></div>
+</div>
+
+<div class="page-wrap">
+
+  <!-- DAILY TRACKER -->
+  <div class="card" style="margin-bottom:28px;">
+    <div class="card-title">Today's Health Check-In <span id="tracker-date" style="font-family:'DM Sans',sans-serif;font-size:13px;color:var(--muted);font-weight:400;margin-left:8px;"></span></div>
+    <div style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:12px;color:var(--muted);">
+        <span>Daily habits completed</span><span id="tracker-pct">0%</span>
+      </div>
+      <div class="prog-wrap" style="height:9px;"><div class="prog-bar prog-pink" id="tracker-bar" style="width:0%"></div></div>
+    </div>
+    <div class="tracker-grid" id="trackerGrid"></div>
+  </div>
+
+  <!-- STREAKS -->
+  <div class="streak-row">
+    <div class="streak-card"><div class="streak-num" id="s-water">0</div><div class="streak-lbl">💧 Water streak (days)</div></div>
+    <div class="streak-card"><div class="streak-num" id="s-workout">0</div><div class="streak-lbl">💪 Workout streak (days)</div></div>
+    <div class="streak-card"><div class="streak-num" id="s-skin">0</div><div class="streak-lbl">✨ Skincare streak (days)</div></div>
+    <div class="streak-card"><div class="streak-num" id="s-biotin">0</div><div class="streak-lbl">💊 Biotin streak (days)</div></div>
+  </div>
+
+  <!-- HEALTH CATEGORIES -->
+  <div class="health-grid">
+    <div class="h-card">
+      <div class="h-cat">🥗 Nutrition</div>
+      <ul class="h-list">
+        <li>3L water daily — no negotiation</li>
+        <li>Eat a real breakfast every morning</li>
+        <li>Add protein to every single meal</li>
+        <li>Reduce processed snacks this sprint</li>
+        <li>Eat fruit daily (banana, mango, watermelon)</li>
+      </ul>
+    </div>
+    <div class="h-card">
+      <div class="h-cat">💪 Fitness</div>
+      <ul class="h-list">
+        <li>30 min workout or walk — every day</li>
+        <li>Core work 3× per week (abs, waist)</li>
+        <li>Morning stretching for posture & flexibility</li>
+        <li>Take the stairs whenever possible</li>
+        <li>Weekly measurements to track progress</li>
+      </ul>
+    </div>
+    <div class="h-card">
+      <div class="h-cat">✨ Skincare</div>
+      <ul class="h-list">
+        <li>AM: Cleanser → SPF → Moisturiser</li>
+        <li>PM: Double cleanse → Serum → Moisturiser</li>
+        <li>Never ever sleep in makeup</li>
+        <li>Exfoliate 2× per week</li>
+        <li>Sheet mask at least once a week</li>
+      </ul>
+    </div>
+    <div class="h-card">
+      <div class="h-cat">🦷 Oral Care</div>
+      <ul class="h-list">
+        <li>Brush twice a day — every single day</li>
+        <li>Floss at least 4× a week</li>
+        <li>Mouthwash as part of your daily routine</li>
+        <li>Tongue scraper every morning</li>
+        <li>Limit sugary drinks and acidic foods</li>
+      </ul>
+    </div>
+    <div class="h-card">
+      <div class="h-cat">💅 Nails & Hair</div>
+      <ul class="h-list">
+        <li>Take biotin daily for nail + hair growth</li>
+        <li>Moisturise cuticles every single night</li>
+        <li>No picking, no biting — period</li>
+        <li>Deep condition hair every week</li>
+        <li>Keep in protective styles to retain length</li>
+      </ul>
+    </div>
+    <div class="h-card">
+      <div class="h-cat">🛁 Self-Care Days</div>
+      <ul class="h-list">
+        <li>Minimum 1 full self-care Sunday per month</li>
+        <li>No phone for 2+ hours during self-care</li>
+        <li>Prayer, journalling, or quiet time</li>
+        <li>Face mask + bath soak ritual</li>
+        <li>Plan next week after self-care is done</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<nav class="mobile-nav">
+  <a href="index.html" class="mn-item"><span class="mn-icon">✦</span>Home</a>
+  <a href="goals.html" class="mn-item"><span class="mn-icon">◎</span>Goals</a>
+  <a href="content.html" class="mn-item"><span class="mn-icon">▷</span>Content</a>
+  <a href="health.html" class="mn-item active"><span class="mn-icon">◇</span>Health</a>
+  <a href="finance.html" class="mn-item"><span class="mn-icon">◈</span>Finance</a>
+  <a href="school.html" class="mn-item"><span class="mn-icon">◑</span>School</a>
+  <a href="todo.html" class="mn-item"><span class="mn-icon">□</span>To-Do</a>
+  <a href="calendar.html" class="mn-item"><span class="mn-icon">▦</span>Cal</a>
+</nav>
+
+<script>
+const HABITS = [
+  {id:'water',   icon:'💧', label:'3L Water'},
+  {id:'workout', icon:'💪', label:'Workout/Walk'},
+  {id:'skin',    icon:'✨', label:'Skincare AM+PM'},
+  {id:'oral',    icon:'🦷', label:'Oral Care'},
+  {id:'biotin',  icon:'💊', label:'Biotin'},
+  {id:'breakfast',icon:'🥗',label:'Real Breakfast'},
+  {id:'sleep',   icon:'😴', label:'8hrs Sleep'},
+  {id:'prayer',  icon:'🙏', label:'Prayer/Faith'},
+  {id:'nails',   icon:'💅', label:'Cuticle Moisture'},
+  {id:'fruit',   icon:'🍌', label:'Ate Fruit'},
+];
+
+const today = new Date().toISOString().split('T')[0];
+let todayHabits = JSON.parse(localStorage.getItem('sc_habits_' + today) || '{}');
+let streaks = JSON.parse(localStorage.getItem('sc_streaks') || '{}');
+
+function renderTracker() {
+  const grid = document.getElementById('trackerGrid');
+  grid.innerHTML = '';
+  HABITS.forEach(h => {
+    const done = todayHabits[h.id] || false;
+    const card = document.createElement('div');
+    card.className = 't-card' + (done ? ' done' : '');
+    card.innerHTML = `<span class="t-icon">${h.icon}</span><div class="t-label">${h.label}</div><div class="t-check">${done ? '✓ Done!' : 'tap to log'}</div>`;
+    card.addEventListener('click', () => {
+      todayHabits[h.id] = !todayHabits[h.id];
+      localStorage.setItem('sc_habits_' + today, JSON.stringify(todayHabits));
+      renderTracker();
+      if (todayHabits[h.id]) showToast(`${h.label} done! ✦`);
+    });
+    grid.appendChild(card);
+  });
+  const done = Object.values(todayHabits).filter(Boolean).length;
+  const pct = Math.round((done / HABITS.length) * 100);
+  document.getElementById('tracker-pct').textContent = pct + '%';
+  document.getElementById('tracker-bar').style.width = pct + '%';
+  // Update streaks for key habits
+  ['water','workout','skin','biotin'].forEach(key => {
+    if (todayHabits[key]) { streaks[key] = (streaks[key]||0) + 0; } // streaks computed from history
+  });
+}
+
+function showToast(msg) { const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity 0.3s';setTimeout(()=>t.remove(),300)},2200); }
+
+document.getElementById('navDate').textContent = new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+document.getElementById('tracker-date').textContent = new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+document.getElementById('hamburger').addEventListener('click', () => document.getElementById('mobileMenu').classList.toggle('open'));
+
+// Compute streaks from history
+function computeStreaks() {
+  ['water','workout','skin','biotin'].forEach((key,i) => {
+    let streak = 0; let d = new Date();
+    for (let j = 0; j < 92; j++) {
+      const dk = d.toISOString().split('T')[0];
+      const h = JSON.parse(localStorage.getItem('sc_habits_' + dk) || '{}');
+      if (h[key]) { streak++; d.setDate(d.getDate()-1); } else break;
+    }
+    const ids = ['s-water','s-workout','s-skin','s-biotin'];
+    document.getElementById(ids[i]).textContent = streak;
+  });
+}
+renderTracker(); computeStreaks();
+</script>
+</body>
+</html>

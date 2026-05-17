@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Stacie — Empire OS · Overview</title>
+<link rel="stylesheet" href="style.css"/>
+<style>
+.kpi-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 18px; margin-bottom: 28px; }
+.kpi-card {
+  border-radius: var(--r); padding: 22px 20px; position: relative; overflow: hidden;
+  box-shadow: var(--shadow-sm); transition: transform 0.2s, box-shadow 0.2s;
+}
+.kpi-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+.kpi-y { background: linear-gradient(135deg, #FEFAD0, var(--yellow)); }
+.kpi-p { background: linear-gradient(135deg, #FEF0F3, var(--pink)); }
+.kpi-c { background: linear-gradient(135deg, #FEFBF4, #F0E8D8); }
+.kpi-b { background: linear-gradient(135deg, #FCE8DC, #F5C4A8); }
+.kpi-icon { font-size: 26px; margin-bottom: 10px; display: block; }
+.kpi-val { font-family:'Playfair Display',serif; font-size: 30px; font-weight: 900; color: var(--charcoal); display: block; line-height:1; }
+.kpi-lbl { font-size: 11px; color: var(--mid); font-weight: 500; display: block; margin: 3px 0 14px; }
+.kpi-prog-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; }
+.kpi-prog-label { font-size: 10px; color: var(--muted); }
+.kpi-prog-pct { font-size: 11px; font-weight: 700; color: var(--charcoal); }
+
+.daily-section { margin-bottom: 28px; }
+.daily-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+.daily-card {
+  background: var(--white); border-radius: var(--r-sm); padding: 18px 16px;
+  text-align: center; border: 1.5px solid rgba(0,0,0,0.06);
+  transition: all 0.2s; box-shadow: var(--shadow-sm);
+}
+.daily-card:hover { border-color: var(--yellow); transform: scale(1.02); box-shadow: var(--shadow); }
+.daily-num { font-family:'Playfair Display',serif; font-size: 34px; font-weight: 900; color: var(--charcoal); line-height: 1; }
+.daily-unit { font-size: 13px; color: var(--pink-d); font-weight: 600; margin: 2px 0; }
+.daily-desc { font-size: 11px; color: var(--muted); line-height: 1.4; margin-top: 4px; }
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 28px; }
+.three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 28px; }
+
+.quick-stat-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.qs-pill {
+  background: var(--white); border: 1px solid var(--border-soft);
+  border-radius: var(--r-pill); padding: 10px 18px;
+  display: flex; align-items: center; gap: 10px; box-shadow: var(--shadow-sm);
+}
+.qs-lbl { font-size: 12px; color: var(--muted); }
+.qs-val { font-family:'Playfair Display',serif; font-size: 16px; font-weight: 700; }
+
+.rule-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.rule-list li {
+  font-size: 13px; color: var(--mid); padding-left: 18px; position: relative; line-height: 1.5;
+}
+.rule-list li::before { content: '✦'; position: absolute; left: 0; color: var(--pink-d); font-size: 10px; top: 3px; }
+
+.faith-card {
+  background: linear-gradient(135deg, var(--burg), #A0304A);
+  border-radius: var(--r); padding: 26px; color: white;
+  box-shadow: var(--shadow);
+}
+.faith-card .card-title { color: white; margin-bottom: 12px; }
+.faith-quote { font-family:'Playfair Display',serif; font-size: 18px; font-style: italic; line-height: 1.5; color: rgba(255,255,255,0.9); margin-bottom: 10px; }
+.faith-ref { font-size: 12px; color: rgba(255,255,255,0.55); }
+.faith-check-row { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.faith-check-item { display: flex; align-items: center; gap: 10px; font-size: 13px; color: rgba(255,255,255,0.85); }
+.faith-cb { width: 16px; height: 16px; accent-color: var(--yellow); cursor: pointer; }
+
+.sprint-bar-wrap {
+  background: var(--white); border-radius: var(--r); padding: 28px;
+  box-shadow: var(--shadow-sm); border: 1px solid var(--border-soft); margin-bottom: 28px;
+}
+.sprint-milestones { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-top: 20px; }
+.milestone {
+  background: var(--cream); border-radius: var(--r-sm); padding: 14px 12px; text-align: center;
+  border: 1.5px solid rgba(0,0,0,0.06);
+}
+.ms-month { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+.ms-goal { font-size: 12px; font-weight: 600; color: var(--charcoal); line-height: 1.4; }
+
+@media(max-width:1100px) { .kpi-grid { grid-template-columns: repeat(2,1fr); } .daily-grid { grid-template-columns: repeat(2,1fr); } }
+@media(max-width:700px) { .kpi-grid,.daily-grid,.two-col,.three-col { grid-template-columns: 1fr; } .sprint-milestones { grid-template-columns: repeat(2,1fr); } }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="topnav">
+  <a class="nav-logo" href="index.html">
+    <div class="nav-logo-mark">S</div>
+    <div><span class="nav-logo-name">Stacie</span><span class="nav-logo-sub">Empire OS</span></div>
+  </a>
+  <div class="nav-links">
+    <a href="index.html"    class="nav-link active"><span class="nl-icon">✦</span> Overview</a>
+    <a href="goals.html"    class="nav-link"><span class="nl-icon">◎</span> Goals</a>
+    <a href="content.html"  class="nav-link"><span class="nl-icon">▷</span> Content</a>
+    <a href="health.html"   class="nav-link"><span class="nl-icon">◇</span> Health</a>
+    <a href="finance.html"  class="nav-link"><span class="nl-icon">◈</span> Finance</a>
+    <a href="school.html"   class="nav-link"><span class="nl-icon">◑</span> School</a>
+    <a href="todo.html"     class="nav-link"><span class="nl-icon">□</span> To-Do</a>
+    <a href="calendar.html" class="nav-link"><span class="nl-icon">▦</span> Calendar</a>
+  </div>
+  <div class="nav-right">
+    <span class="nav-date" id="navDate"></span>
+    <span class="nav-days-badge" id="navDays">— days left</span>
+    <div class="nav-avatar">SJ</div>
+    <button class="hamburger" id="hamburger">☰</button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html"    class="nav-link active">✦ Overview</a>
+  <a href="goals.html"    class="nav-link">◎ Goals</a>
+  <a href="content.html"  class="nav-link">▷ Content</a>
+  <a href="health.html"   class="nav-link">◇ Health</a>
+  <a href="finance.html"  class="nav-link">◈ Finance</a>
+  <a href="school.html"   class="nav-link">◑ School</a>
+  <a href="todo.html"     class="nav-link">□ To-Do</a>
+  <a href="calendar.html" class="nav-link">▦ Calendar</a>
+</div>
+
+<!-- HERO -->
+<div class="hero-strip">
+  <div class="hero-text">
+    <h1>Your Empire Sprint, <em>Stacie.</em></h1>
+    <p>May 18 → August 18, 2025 · 92 days. No excuses, just results.</p>
+  </div>
+  <div class="hero-countdown">
+    <div class="hc-item"><div class="hc-num" id="daysLeft">—</div><div class="hc-label">Days Left</div></div>
+    <div class="hc-item"><div class="hc-num" id="weeksDone">—</div><div class="hc-label">Weeks In</div></div>
+    <div class="hc-item"><div class="hc-num" id="pctDone">—</div><div class="hc-label">% Done</div></div>
+  </div>
+  <div class="hero-progress">
+    <div class="hp-label"><span>Sprint Progress</span><span id="sprintPctLabel">0%</span></div>
+    <div class="hp-bar-wrap"><div class="hp-bar" id="sprintBar"></div></div>
+  </div>
+</div>
+
+<div class="page-wrap">
+
+  <!-- KPI CARDS -->
+  <div class="kpi-grid">
+    <div class="kpi-card kpi-y">
+      <span class="kpi-icon">▷</span>
+      <span class="kpi-val" id="kpi-followers">1,900</span>
+      <span class="kpi-lbl">TikTok Followers</span>
+      <div class="kpi-prog-row"><span class="kpi-prog-label">Goal: 3,000</span><span class="kpi-prog-pct" id="fp-pct">0%</span></div>
+      <div class="prog-wrap"><div class="prog-bar prog-yellow" id="fp-bar" style="width:0%"></div></div>
+    </div>
+    <div class="kpi-card kpi-p">
+      <span class="kpi-icon">👁</span>
+      <span class="kpi-val" id="kpi-views">5,000</span>
+      <span class="kpi-lbl">Total TikTok Views</span>
+      <div class="kpi-prog-row"><span class="kpi-prog-label">Goal: 50,000</span><span class="kpi-prog-pct" id="vp-pct">0%</span></div>
+      <div class="prog-wrap"><div class="prog-bar prog-pink" id="vp-bar" style="width:0%"></div></div>
+    </div>
+    <div class="kpi-card kpi-c">
+      <span class="kpi-icon">◈</span>
+      <span class="kpi-val">₦40K</span>
+      <span class="kpi-lbl">Stock Portfolio</span>
+      <div class="kpi-prog-row"><span class="kpi-prog-label">60 · 20 · 20</span><span class="kpi-prog-pct">QQQ · META · MSFT</span></div>
+      <div class="prog-wrap"><div class="prog-bar prog-burg" style="width:65%"></div></div>
+    </div>
+    <div class="kpi-card kpi-b">
+      <span class="kpi-icon">◑</span>
+      <span class="kpi-val">4.0</span>
+      <span class="kpi-lbl">CGPA Target</span>
+      <div class="kpi-prog-row"><span class="kpi-prog-label">Zero missed assignments</span><span class="kpi-prog-pct">On track</span></div>
+      <div class="prog-wrap"><div class="prog-bar prog-green" style="width:80%"></div></div>
+    </div>
+  </div>
+
+  <!-- SPRINT PROGRESS BAR -->
+  <div class="sprint-bar-wrap">
+    <div class="card-title">Sprint Timeline</div>
+    <div class="kpi-prog-row" style="margin-bottom:8px;">
+      <span style="font-size:12px;color:var(--muted);">May 18</span>
+      <span style="font-size:12px;color:var(--muted);">Aug 18</span>
+    </div>
+    <div class="prog-wrap" style="height:12px;">
+      <div class="prog-bar prog-burg" id="timelineBar" style="width:0%"></div>
+    </div>
+    <div class="sprint-milestones">
+      <div class="milestone"><div class="ms-month">May</div><div class="ms-goal">Setup + launch 🚀</div></div>
+      <div class="milestone"><div class="ms-month">June</div><div class="ms-goal">Exam season grind 📚</div></div>
+      <div class="milestone"><div class="ms-month">July</div><div class="ms-goal">Summer glow up 🌴</div></div>
+      <div class="milestone"><div class="ms-month">August</div><div class="ms-goal">Brand deal + 3K ✦</div></div>
+    </div>
+  </div>
+
+  <!-- DAILY TARGETS -->
+  <div class="daily-section">
+    <div class="section-eyebrow">Every single day</div>
+    <h2 class="section-title" style="font-size:24px;margin-bottom:18px;">Your non-negotiable daily <em>numbers</em></h2>
+    <div class="daily-grid">
+      <div class="daily-card">
+        <div class="daily-num">12</div>
+        <div class="daily-unit">followers/day</div>
+        <div class="daily-desc">needed to hit 3K by Aug 18</div>
+      </div>
+      <div class="daily-card">
+        <div class="daily-num">489</div>
+        <div class="daily-unit">views/day</div>
+        <div class="daily-desc">to reach 50K total views</div>
+      </div>
+      <div class="daily-card">
+        <div class="daily-num">5×</div>
+        <div class="daily-unit">per week</div>
+        <div class="daily-desc">videos filmed, edited, posted</div>
+      </div>
+      <div class="daily-card">
+        <div class="daily-num">1</div>
+        <div class="daily-unit">pitch/week</div>
+        <div class="daily-desc">brand outreach email sent</div>
+      </div>
+      <div class="daily-card">
+        <div class="daily-num">2h+</div>
+        <div class="daily-unit">study/day</div>
+        <div class="daily-desc">focused, phone-free study time</div>
+      </div>
+      <div class="daily-card">
+        <div class="daily-num">30m</div>
+        <div class="daily-unit">movement/day</div>
+        <div class="daily-desc">workout, walk, anything active</div>
+      </div>
+      <div class="daily-card">
+        <div class="daily-num">3L</div>
+        <div class="daily-unit">water/day</div>
+        <div class="daily-desc">no negotiation, no excuses</div>
+      </div>
+      <div class="daily-card">
+        <div class="daily-num">1×</div>
+        <div class="daily-unit">portfolio check</div>
+        <div class="daily-desc">every Monday, Bamboo app</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TWO COL: QUICK STATS + RULES -->
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Sprint Totals at a Glance</div>
+      <div class="quick-stat-row" style="flex-direction:column;gap:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(0,0,0,0.05);">
+          <span style="font-size:13px;color:var(--mid);">Videos to film total</span>
+          <span class="pill pill-yellow">65 videos</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(0,0,0,0.05);">
+          <span style="font-size:13px;color:var(--mid);">Brand pitches to send</span>
+          <span class="pill pill-pink">13 pitches</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(0,0,0,0.05);">
+          <span style="font-size:13px;color:var(--mid);">Followers still needed</span>
+          <span class="pill pill-burg">1,100 followers</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(0,0,0,0.05);">
+          <span style="font-size:13px;color:var(--mid);">Views still needed</span>
+          <span class="pill pill-grey">45,000 views</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;">
+          <span style="font-size:13px;color:var(--mid);">Days in sprint</span>
+          <span class="pill pill-green">92 days</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Empire Rules 👑</div>
+      <ul class="rule-list">
+        <li>Post before you scroll — content comes first</li>
+        <li>Study before you rest — 4.0 is non-negotiable</li>
+        <li>Save before you spend — always, every time</li>
+        <li>Track everything — what gets measured gets done</li>
+        <li>One brand pitch per week — rejection is data</li>
+        <li>Self-care Sunday is not optional, it's strategic</li>
+        <li>Minimum 1K views per video — aim higher</li>
+        <li>Drink your water. Sleep your hours. Go to God.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- FAITH CARD + QUICK LINKS -->
+  <div class="two-col">
+    <div class="faith-card">
+      <div class="card-title">✝️ Today with God</div>
+      <div class="faith-quote">"She is clothed with strength and dignity, and she laughs without fear of the future."</div>
+      <div class="faith-ref">— Proverbs 31:25</div>
+      <div class="faith-check-row">
+        <label class="faith-check-item"><input type="checkbox" class="faith-cb" id="fc-pray"> Morning prayer done</label>
+        <label class="faith-check-item"><input type="checkbox" class="faith-cb" id="fc-word"> Read or listened to the Word</label>
+        <label class="faith-check-item"><input type="checkbox" class="faith-cb" id="fc-grat"> Gratitude moment today</label>
+        <label class="faith-check-item"><input type="checkbox" class="faith-cb" id="fc-night"> Night prayer done</label>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Quick Access</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <a href="goals.html"    class="btn btn-ghost" style="justify-content:center;">◎ Check off your goals</a>
+        <a href="content.html"  class="btn btn-ghost" style="justify-content:center;">▷ Update TikTok stats</a>
+        <a href="calendar.html" class="btn btn-ghost" style="justify-content:center;">▦ View content calendar</a>
+        <a href="health.html"   class="btn btn-ghost" style="justify-content:center;">◇ Log today's health habits</a>
+        <a href="todo.html"     class="btn btn-ghost" style="justify-content:center;">□ Add a task</a>
+        <a href="finance.html"  class="btn btn-ghost" style="justify-content:center;">◈ Log income</a>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /page-wrap -->
+
+<!-- MOBILE NAV -->
+<nav class="mobile-nav">
+  <a href="index.html"    class="mn-item active"><span class="mn-icon">✦</span>Home</a>
+  <a href="goals.html"    class="mn-item"><span class="mn-icon">◎</span>Goals</a>
+  <a href="content.html"  class="mn-item"><span class="mn-icon">▷</span>Content</a>
+  <a href="health.html"   class="mn-item"><span class="mn-icon">◇</span>Health</a>
+  <a href="finance.html"  class="mn-item"><span class="mn-icon">◈</span>Finance</a>
+  <a href="school.html"   class="mn-item"><span class="mn-icon">◑</span>School</a>
+  <a href="todo.html"     class="mn-item"><span class="mn-icon">□</span>To-Do</a>
+  <a href="calendar.html" class="mn-item"><span class="mn-icon">▦</span>Cal</a>
+</nav>
+
+<script>
+const SPRINT_START = new Date('2025-05-18');
+const SPRINT_END   = new Date('2025-08-18');
+const SPRINT_DAYS  = 92;
+
+function initPage() {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const end = new Date(SPRINT_END); end.setHours(0,0,0,0);
+  const start = new Date(SPRINT_START); start.setHours(0,0,0,0);
+  const remaining = Math.max(0, Math.ceil((end - today) / 86400000));
+  const elapsed   = Math.min(SPRINT_DAYS, Math.max(0, Math.ceil((today - start) / 86400000)));
+  const pct       = Math.min(100, Math.round((elapsed / SPRINT_DAYS) * 100));
+  const weeksDone = Math.floor(elapsed / 7);
+
+  document.getElementById('daysLeft').textContent = remaining;
+  document.getElementById('weeksDone').textContent = weeksDone;
+  document.getElementById('pctDone').textContent = pct + '%';
+  document.getElementById('sprintPctLabel').textContent = pct + '%';
+  document.getElementById('sprintBar').style.width = pct + '%';
+  document.getElementById('timelineBar').style.width = pct + '%';
+  document.getElementById('navDays').textContent = remaining + ' days left';
+  document.getElementById('navDate').textContent = today.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+
+  // Load and display stats
+  const s = JSON.parse(localStorage.getItem('sc_stats') || '{}');
+  const followers = s.followers || 1900;
+  const views     = s.views     || 5000;
+  document.getElementById('kpi-followers').textContent = followers.toLocaleString();
+  document.getElementById('kpi-views').textContent     = views.toLocaleString();
+
+  const fPct = Math.min(100, Math.max(0, Math.round(((followers - 1900) / 1100) * 100)));
+  const vPct = Math.min(100, Math.max(0, Math.round(((views - 5000) / 45000) * 100)));
+  document.getElementById('fp-bar').style.width = fPct + '%';
+  document.getElementById('vp-bar').style.width = vPct + '%';
+  document.getElementById('fp-pct').textContent = fPct + '%';
+  document.getElementById('vp-pct').textContent = vPct + '%';
+
+  // Faith checkboxes
+  const today_key = today.toISOString().split('T')[0];
+  const fc = JSON.parse(localStorage.getItem('sc_faith_' + today_key) || '{}');
+  ['fc-pray','fc-word','fc-grat','fc-night'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.checked = fc[id] || false; el.addEventListener('change', () => { fc[id] = el.checked; localStorage.setItem('sc_faith_' + today_key, JSON.stringify(fc)); }); }
+  });
+}
+
+// Hamburger
+document.getElementById('hamburger').addEventListener('click', () => {
+  document.getElementById('mobileMenu').classList.toggle('open');
+});
+
+initPage();
+</script>
+</body>
+</html>

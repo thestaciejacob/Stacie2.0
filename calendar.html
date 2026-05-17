@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Stacie — Content Calendar</title>
+<link rel="stylesheet" href="style.css"/>
+<style>
+/* ── MONTH HEADER ── */
+.month-header{display:flex;align-items:center;gap:12px;margin:32px 0 14px;}
+.month-title{font-family:'Playfair Display',serif;font-size:26px;font-weight:800;color:var(--charcoal);}
+.month-badge{background:var(--yellow);color:var(--charcoal);padding:4px 14px;border-radius:var(--r-pill);font-size:11px;font-weight:700;font-family:'Caveat',cursive;font-size:14px;}
+/* ── WEEK BLOCK ── */
+.week-block{background:var(--white);border-radius:var(--r);margin-bottom:10px;overflow:hidden;box-shadow:var(--shadow-sm);border:1px solid var(--border-soft);}
+.week-label{background:linear-gradient(135deg,var(--yellow-s),var(--pink-s));padding:10px 16px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:var(--charcoal);border-bottom:1px solid var(--border-soft);}
+.week-posts{padding:8px;display:flex;flex-direction:column;gap:6px;}
+/* ── POST ROW ── */
+.post-row{border-radius:var(--r-sm);overflow:hidden;border:1.5px solid transparent;transition:border-color 0.2s;}
+.post-row.open{border-color:var(--pink);}
+.post-header{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--cream);cursor:pointer;transition:background 0.2s;}
+.post-header:hover{background:var(--pink-s);}
+.post-day-badge{background:var(--burg);color:white;border-radius:var(--r-sm);padding:6px 10px;font-size:10px;font-weight:800;min-width:46px;text-align:center;line-height:1.4;flex-shrink:0;}
+.post-info{flex:1;min-width:0;}
+.post-title-disp{font-size:13px;font-weight:600;color:var(--charcoal);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.post-title-disp.empty{color:var(--muted);font-style:italic;font-weight:400;}
+.post-tags{display:flex;gap:5px;margin-top:3px;flex-wrap:wrap;}
+.tag{font-size:9px;padding:2px 8px;border-radius:var(--r-pill);font-weight:700;text-transform:uppercase;letter-spacing:0.04em;}
+.tag-vlog{background:var(--pink-s);color:var(--burg);}
+.tag-carousel{background:var(--yellow-s);color:#7A6000;}
+.tag-voiceover{background:#E8F4FD;color:#1A6B99;}
+.tag-talking{background:#F0E8F5;color:#7A4A9A;}
+.tag-trend{background:#FDF5C0;color:#8A6A00;}
+.post-status-btn{font-size:10px;padding:5px 11px;border-radius:var(--r-pill);font-weight:700;cursor:pointer;border:none;transition:all 0.2s;white-space:nowrap;flex-shrink:0;font-family:'DM Sans',sans-serif;}
+.s-draft{background:#f0f0f0;color:#888;}
+.s-filming{background:var(--yellow-s);color:#7A6000;}
+.s-editing{background:#E8F0FE;color:#3367D6;}
+.s-published{background:#E8F5E9;color:#2E7D32;}
+.post-chevron{color:var(--muted);font-size:11px;flex-shrink:0;transition:transform 0.25s;}
+.post-row.open .post-chevron{transform:rotate(180deg);}
+/* ── EXPAND ── */
+.post-expand{display:none;padding:16px;background:white;border-top:1px solid var(--pink-s);flex-direction:column;gap:14px;}
+.post-row.open .post-expand{display:flex;}
+.exp-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:var(--muted);margin-bottom:5px;}
+.exp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.copy-btn{background:var(--pink-s);color:var(--burg);border:none;border-radius:6px;padding:5px 12px;font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:5px;transition:all 0.2s;}
+.copy-btn:hover{background:var(--pink);color:white;}
+.save-btn{background:var(--burg);color:white;border:none;border-radius:var(--r-sm);padding:11px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;width:100%;margin-top:2px;transition:all 0.2s;}
+.save-btn:hover{background:#9A3552;}
+/* ── IDEAS ── */
+.ideas-grid{display:flex;flex-direction:column;gap:10px;}
+.idea-card{background:var(--white);border-radius:var(--r-sm);padding:16px;box-shadow:var(--shadow-sm);border-left:3px solid var(--pink-d);}
+.idea-card.yb{border-left-color:var(--yellow-d);}
+.idea-card.bb{border-left-color:var(--burg);}
+.idea-title{font-size:14px;font-weight:600;margin-bottom:5px;}
+.idea-notes{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:8px;}
+/* ── TABS ── */
+.tabs{display:flex;gap:6px;margin-bottom:24px;flex-wrap:wrap;}
+.tab-btn{padding:9px 20px;border-radius:var(--r-pill);border:1.5px solid var(--border-soft);background:var(--white);color:var(--mid);font-size:13px;font-weight:500;cursor:pointer;transition:all 0.2s;font-family:'DM Sans',sans-serif;}
+.tab-btn.active{background:linear-gradient(135deg,var(--yellow),var(--pink));color:var(--charcoal);border-color:transparent;box-shadow:0 3px 12px rgba(249,229,102,0.3);}
+/* ── FAB ── */
+.fab{position:fixed;bottom:32px;right:32px;background:var(--burg);color:white;border:none;border-radius:var(--r-pill);padding:14px 24px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;box-shadow:0 6px 24px rgba(123,45,66,0.35);display:flex;align-items:center;gap:8px;z-index:90;transition:all 0.2s;}
+.fab:hover{background:#9A3552;transform:translateY(-2px);}
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(28,28,30,0.55);z-index:300;display:none;align-items:flex-end;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--white);border-radius:20px 20px 0 0;padding:28px 24px 44px;width:100%;max-width:560px;max-height:88vh;overflow-y:auto;}
+.modal-title{font-family:'Playfair Display',serif;font-size:21px;font-weight:700;color:var(--charcoal);margin-bottom:20px;}
+.fg{margin-bottom:14px;}
+.fl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:5px;display:block;}
+.modal-actions{display:flex;gap:10px;margin-top:18px;}
+.btn-modal-p{background:var(--burg);color:white;border:none;border-radius:var(--r-sm);padding:13px 20px;font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;flex:1;}
+.btn-modal-s{background:var(--pink-s);color:var(--burg);border:none;border-radius:var(--r-sm);padding:13px 16px;font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;}
+/* ── UPCOMING ── */
+.up-item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--pink-s);cursor:pointer;}
+.up-item:last-child{border-bottom:none;}
+.up-date{background:var(--pink-s);color:var(--burg);border-radius:var(--r-sm);padding:5px 10px;font-size:10px;font-weight:700;min-width:46px;text-align:center;line-height:1.4;}
+.up-ttl{font-size:13px;font-weight:500;flex:1;}
+.up-type{font-size:10px;color:var(--muted);background:var(--yellow-s);padding:2px 8px;border-radius:var(--r-pill);}
+/* TABS PANELS */
+.tab-panel{display:none;} .tab-panel.active{display:block;}
+@media(max-width:700px){.exp-grid{grid-template-columns:1fr;}.fab{bottom:80px;right:16px;}}
+</style>
+</head>
+<body>
+<nav class="topnav">
+  <a class="nav-logo" href="index.html"><div class="nav-logo-mark">S</div><div><span class="nav-logo-name">Stacie</span><span class="nav-logo-sub">Empire OS</span></div></a>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link"><span class="nl-icon">✦</span> Overview</a>
+    <a href="goals.html" class="nav-link"><span class="nl-icon">◎</span> Goals</a>
+    <a href="content.html" class="nav-link"><span class="nl-icon">▷</span> Content</a>
+    <a href="health.html" class="nav-link"><span class="nl-icon">◇</span> Health</a>
+    <a href="finance.html" class="nav-link"><span class="nl-icon">◈</span> Finance</a>
+    <a href="school.html" class="nav-link"><span class="nl-icon">◑</span> School</a>
+    <a href="todo.html" class="nav-link"><span class="nl-icon">□</span> To-Do</a>
+    <a href="calendar.html" class="nav-link active"><span class="nl-icon">▦</span> Calendar</a>
+  </div>
+  <div class="nav-right"><span class="nav-date" id="navDate"></span><div class="nav-avatar">SJ</div><button class="hamburger" id="hamburger">☰</button></div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html" class="nav-link">✦ Overview</a><a href="goals.html" class="nav-link">◎ Goals</a>
+  <a href="content.html" class="nav-link">▷ Content</a><a href="health.html" class="nav-link">◇ Health</a>
+  <a href="finance.html" class="nav-link">◈ Finance</a><a href="school.html" class="nav-link">◑ School</a>
+  <a href="todo.html" class="nav-link">□ To-Do</a><a href="calendar.html" class="nav-link active">▦ Calendar</a>
+</div>
+
+<div class="hero-strip">
+  <div class="hero-text"><h1>Content <em>Calendar</em></h1><p>Your full 92-day posting schedule. Tap any post to add hooks, captions, scripts & status.</p></div>
+  <div style="display:flex;gap:24px;align-items:center;">
+    <div style="text-align:center;"><div style="font-family:'Playfair Display',serif;font-size:32px;font-weight:900;color:var(--yellow);" id="h-published">0</div><div style="font-size:10px;color:rgba(255,255,255,0.6);text-transform:uppercase;letter-spacing:0.08em;">Published</div></div>
+    <div style="text-align:center;"><div style="font-family:'Playfair Display',serif;font-size:32px;font-weight:900;color:var(--yellow);" id="h-remaining">65</div><div style="font-size:10px;color:rgba(255,255,255,0.6);text-transform:uppercase;letter-spacing:0.08em;">Remaining</div></div>
+  </div>
+</div>
+
+<div class="page-wrap">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('calendar',this)">📅 Calendar</button>
+    <button class="tab-btn" onclick="switchTab('upcoming',this)">⚡ Up Next</button>
+    <button class="tab-btn" onclick="switchTab('ideas',this)">💡 Ideas Bank</button>
+  </div>
+
+  <!-- CALENDAR TAB -->
+  <div class="tab-panel active" id="tab-calendar">
+    <div id="calendar-content"></div>
+  </div>
+
+  <!-- UPCOMING TAB -->
+  <div class="tab-panel" id="tab-upcoming">
+    <div class="card">
+      <div class="card-title">Next Posts to Work On</div>
+      <div id="upcoming-list"></div>
+    </div>
+  </div>
+
+  <!-- IDEAS TAB -->
+  <div class="tab-panel" id="tab-ideas">
+    <div class="card">
+      <div class="card-title">💡 Ideas Bank</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;" id="idea-filters">
+        <button class="filter-btn active" onclick="filterIdeas('all',this)">All</button>
+        <button class="filter-btn" onclick="filterIdeas('Vlog',this)">Vlog</button>
+        <button class="filter-btn" onclick="filterIdeas('Carousel',this)">Carousel</button>
+        <button class="filter-btn" onclick="filterIdeas('Student Life',this)">Student Life</button>
+        <button class="filter-btn" onclick="filterIdeas('Lifestyle',this)">Lifestyle</button>
+        <button class="filter-btn" onclick="filterIdeas('Faith',this)">Faith</button>
+      </div>
+      <div class="ideas-grid" id="ideas-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- FAB -->
+<button class="fab" id="fab" onclick="openModal()">+ New Idea</button>
+
+<!-- IDEA MODAL -->
+<div class="modal-overlay" id="idea-modal">
+  <div class="modal">
+    <div class="modal-title">New Content Idea ✦</div>
+    <div class="fg"><label class="fl">Hook / Title</label><input class="fi" id="im-title" placeholder="What's the video about?"/></div>
+    <div class="fg" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div><label class="fl">Type</label><select class="fi" id="im-type"><option>Vlog</option><option>Carousel</option><option>Voiceover</option><option>Trend</option></select></div>
+      <div><label class="fl">Pillar</label><select class="fi" id="im-pillar"><option>Student Life</option><option>Creator Journey</option><option>Lifestyle</option><option>Faith</option></select></div>
+    </div>
+    <div class="fg"><label class="fl">Notes</label><textarea class="fi" id="im-notes" style="min-height:70px;" placeholder="Any extra notes, hooks, audio ideas..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-modal-s" onclick="closeModal()">Cancel</button>
+      <button class="btn-modal-p" onclick="saveIdea()">Save Idea ✦</button>
+    </div>
+  </div>
+</div>
+
+<nav class="mobile-nav">
+  <a href="index.html" class="mn-item"><span class="mn-icon">✦</span>Home</a>
+  <a href="goals.html" class="mn-item"><span class="mn-icon">◎</span>Goals</a>
+  <a href="content.html" class="mn-item"><span class="mn-icon">▷</span>Content</a>
+  <a href="health.html" class="mn-item"><span class="mn-icon">◇</span>Health</a>
+  <a href="finance.html" class="mn-item"><span class="mn-icon">◈</span>Finance</a>
+  <a href="school.html" class="mn-item"><span class="mn-icon">◑</span>School</a>
+  <a href="todo.html" class="mn-item"><span class="mn-icon">□</span>To-Do</a>
+  <a href="calendar.html" class="mn-item active"><span class="mn-icon">▦</span>Cal</a>
+</nav>
+
+<script>
+// ── CALENDAR DATA (from existing planner, extended to Aug 18) ──
+const MONTHS = [
+  { name:'May', emoji:'🌸', badge:'sprint begins ✦', weeks:[
+    { label:'Week 1 — May 19–24', days:[
+      {date:'Mon',full:'May 19',key:'may-w1-1',type:'Vlog',time:'6pm'},
+      {date:'Wed',full:'May 21',key:'may-w1-2',type:'Carousel',time:'3pm'},
+      {date:'Thu',full:'May 22',key:'may-w1-3',type:'Vlog',time:'8pm'},
+      {date:'Fri',full:'May 23',key:'may-w1-4',type:'Carousel',time:'6pm'},
+      {date:'Sat',full:'May 24',key:'may-w1-5',type:'Vlog',time:'3pm'},
+    ]},
+    { label:'Week 2 — May 26–31', days:[
+      {date:'Mon',full:'May 26',key:'may-w2-1',type:'Vlog',time:'6pm'},
+      {date:'Wed',full:'May 28',key:'may-w2-2',type:'Carousel',time:'3pm'},
+      {date:'Thu',full:'May 29',key:'may-w2-3',type:'Vlog',time:'8pm'},
+      {date:'Fri',full:'May 30',key:'may-w2-4',type:'Carousel',time:'6pm'},
+      {date:'Sat',full:'May 31',key:'may-w2-5',type:'Vlog',time:'3pm'},
+    ]},
+  ]},
+  { name:'June', emoji:'☀️', badge:'exam season incoming 📚', weeks:[
+    { label:'Week 1 — Jun 2–7', days:[
+      {date:'Mon',full:'Jun 2',key:'jun-w1-1',type:'Vlog',time:'6pm'},
+      {date:'Wed',full:'Jun 4',key:'jun-w1-2',type:'Carousel',time:'3pm'},
+      {date:'Thu',full:'Jun 5',key:'jun-w1-3',type:'Vlog',time:'8pm'},
+      {date:'Fri',full:'Jun 6',key:'jun-w1-4',type:'Carousel',time:'6pm'},
+      {date:'Sat',full:'Jun 7',key:'jun-w1-5',type:'Vlog',time:'3pm'},
+    ]},
+    { label:'Week 2 — Jun 9–14 📚 Exam Season', days:[
+      {date:'Mon',full:'Jun 9',key:'jun-w2-1',type:'Vlog',time:'6pm'},
+      {date:'Wed',full:'Jun 11',key:'jun-w2-2',type:'Carousel',time:'3pm'},
+      {date:'Thu',full:'Jun 12',key:'jun-w2-3',type:'Vlog',time:'8pm'},
+      {date:'Fri',full:'Jun 13',key:'jun-w2-4',type:'Carousel',time:'6pm'},
+      {date:'Sat',full:'Jun 14',key:'jun-w2-5',type:'Vlog',time:'3pm'},
+    ]},
+    { label:'Week 3 — Jun 16–21 📚 Exam Season', days:[
+      {date:'Mon',full:'Jun 16',key:'jun-w3-1',type:'Vlog',time:'6pm'},
+      {date:'Wed',full:'Jun 18',key:'jun-w3-2',type:'Carousel',time:'3pm'},
+      {date:'Thu',full:'Jun 19',key:'jun-w3-3',type:'Vlog',time:'8pm'},
+      {date:'Fri',full:'Jun 20',key:'jun-w3-4',type:'Carousel',time:'6pm'},
+      {date:'Sat',full:'Jun 21',key:'jun-w3-5',type:'Vlog',time:'3pm'},
+    ]},
+    { label:'Week 4 — Jun 23–28 📚 Exam Season', days:[
+      {date:'Mon',full:'Jun 23',key:'jun-w4-1',type:'Vlog',time:'6pm'},
+      {date:'Wed',full:'Jun 25',key:'jun-w4-2',type:'Carousel',time:'3pm'},
+      {date:'Thu',full:'Jun 26',key:'jun-w4-3',type:'Vlog',time:'8pm'},
+      {date:'Fri',full:'Jun 27',key:'jun-w4-4',type:'Carousel',time:'6pm'},
+      {date:'Sat',full:'Jun 28',key:'jun-w4-5',type:'Vlog',time:'3pm'},
+    ]},
+  ]},
+  { name:'July', emoji:'🌴', badge:'summer mode ☀️', weeks:[
+    { label:'Week 1 — Jul 1–5', days:[
+      {date:'Mon',full:'Jul 1',key:'jul-w1-1',type:'Vlog',time:'6pm'},
+      {date:'Wed',full:'Jul 2',key:'jul-w1-2',type:'Carousel',time:'3pm'},
+      {date:'Thu',full:'Jul 3',key:'jul-w1-3',type:'Vlog',time:'8pm'},
+      {date:'Fri',full:'Jul 4',key:'jul-w1-4',type:'Carousel',time:'6pm'},
+      {date:'Sat',full:'Jul 5',key:'jul-w1-5',type:'Vlog',time:'3pm'},
+    ]},
+    { label:'Week 2 — Jul 7–12', days:[
+      {date:'Mon',full:'Jul 7',key:'jul-w2-1',type:'Vlog',time:'6pm'},
+      {date:'Wed',full:'Jul 9',key:'jul-w2-2',type:'Carousel',time:'3pm'},
+      {date:'Thu',full:'Jul 10',key:'jul-w2-3',type:'Vlog',time:'8pm'},
+      {date:'Fri',full:'Jul 11',key:'jul-w2-4',type:'Carousel',time:'6pm'},
+      {date:'Sat',full:'Jul 12',key:'jul-w2-5',type:'Vlog',time:'3pm'},
+    ]},
+    { label:'Week 3 — Jul 14–19', days:[
+      {date:'Mon',full:'Jul 14',key:'jul-w3-1',type:'Vlog',time:'6pm'},
+      {date:'Wed',full:'Jul 16',key:'jul-w3-2',type:'Carousel',time:'3pm'},
+      {date:'Thu',full:'Jul 17',key:'jul-w3-3',type:'Vlog',time:'8pm'},
+      {date:'Fri',full:'Jul 18',key:'jul-w3-4',type:'Carousel',time:'6pm'},
+      {date:'Sat',full:'Jul 19',key:'jul-w3-5',type:'Vlog',time:'3pm'},
+    ]},
+    { label:'Week 4 — Jul 21–26', days:[
+      {date:'Mon',full:'Jul 21',key:'jul-w4-1',type:'Vlog',time:'6pm'},
+      {date:'Wed',full:'Jul 23',key:'jul-w4-2',type:'Carousel',time:'3pm'},
+      {date:'Thu',full:'Jul 24',key:'jul-w4-3',type:'Vlog',time:'8pm'},
+      {date:'Fri',full:'Jul 25',key:'jul-w4-4',type:'Carousel',time:'6pm'},
+      {date:'Sat',full:'Jul 26',key:'jul-w4-5',type:'Vlog',time:'3pm'},
+    ]},
+  ]},
+  { name:'August', emoji:'🎯', badge:'finish strong — sprint ends Aug 18 ✦', weeks:[
+    { label:'Week 1 — Aug 4–9', days:[
+      {date:'Mon',full:'Aug 4',key:'aug-w1-1',type:'Vlog',time:'6pm'},
+      {date:'Wed',full:'Aug 6',key:'aug-w1-2',type:'Carousel',time:'3pm'},
+      {date:'Thu',full:'Aug 7',key:'aug-w1-3',type:'Vlog',time:'8pm'},
+      {date:'Fri',full:'Aug 8',key:'aug-w1-4',type:'Carousel',time:'6pm'},
+      {date:'Sat',full:'Aug 9',key:'aug-w1-5',type:'Vlog',time:'3pm'},
+    ]},
+    { label:'Week 2 — Aug 11–16', days:[
+      {date:'Mon',full:'Aug 11',key:'aug-w2-1',type:'Vlog',time:'6pm'},
+      {date:'Wed',full:'Aug 13',key:'aug-w2-2',type:'Carousel',time:'3pm'},
+      {date:'Thu',full:'Aug 14',key:'aug-w2-3',type:'Vlog',time:'8pm'},
+      {date:'Fri',full:'Aug 15',key:'aug-w2-4',type:'Carousel',time:'6pm'},
+      {date:'Sat',full:'Aug 16',key:'aug-w2-5',type:'Vlog',time:'3pm'},
+    ]},
+  ]},
+];
+
+// ── STATE ──
+let posts  = JSON.parse(localStorage.getItem('sc2-posts')  || '{}');
+let ideas  = JSON.parse(localStorage.getItem('sc2-ideas')  || '[]');
+let ideaFilter = 'all';
+
+function savePosts() { localStorage.setItem('sc2-posts', JSON.stringify(posts)); updateHeroStats(); }
+
+function updateHeroStats() {
+  const allDays = MONTHS.flatMap(m=>m.weeks.flatMap(w=>w.days));
+  const published = allDays.filter(d=>(posts[d.key]||{}).status==='published').length;
+  document.getElementById('h-published').textContent = published;
+  document.getElementById('h-remaining').textContent = Math.max(0, allDays.length - published);
+}
+
+// ── TABS ──
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  btn.classList.add('active');
+  if (tab==='upcoming') renderUpcoming();
+  if (tab==='ideas') renderIdeas();
+}
+
+// ── CALENDAR ──
+function renderCalendar() {
+  const c = document.getElementById('calendar-content'); c.innerHTML='';
+  MONTHS.forEach(month=>{
+    const sec=document.createElement('div');
+    sec.innerHTML=`<div class="month-header"><div class="month-title">${month.emoji} ${month.name}</div><div class="month-badge">${month.badge}</div></div>`;
+    month.weeks.forEach(week=>{
+      const block=document.createElement('div'); block.className='week-block';
+      const postsHTML=week.days.map(day=>buildPostRow(day)).join('');
+      block.innerHTML=`<div class="week-label">${week.label}</div><div class="week-posts">${postsHTML}</div>`;
+      sec.appendChild(block);
+    });
+    c.appendChild(sec);
+  });
+}
+
+function buildPostRow(day) {
+  const p=posts[day.key]||{};
+  const status=p.status||'draft';
+  const typeClass='tag-'+day.type.toLowerCase().replace(' ','-');
+  const statusClass='s-'+status;
+  const statusLabel={draft:'Draft',filming:'Filming 🎥',editing:'Editing ✂️',published:'Published ✅'}[status]||'Draft';
+  const hasTitle=p.title&&p.title.trim();
+  return `<div class="post-row" id="row-${day.key}">
+    <div class="post-header" onclick="togglePost('${day.key}')">
+      <div class="post-day-badge">${day.date}<br/>${day.full}</div>
+      <div class="post-info">
+        <div class="post-title-disp ${hasTitle?'':'empty'}">${hasTitle?p.title:'tap to add details...'}</div>
+        <div class="post-tags">
+          <span class="tag ${typeClass}">${day.type}</span>
+          <span class="tag" style="background:var(--cream);color:var(--muted);">${day.time}</span>
+          ${p.pillar?`<span class="tag" style="background:var(--yellow-s);color:#7A6000;">${p.pillar}</span>`:''}
+        </div>
+      </div>
+      <button class="post-status-btn ${statusClass}" onclick="cycleStatus(event,'${day.key}')">${statusLabel}</button>
+      <span class="post-chevron">▾</span>
+    </div>
+    <div class="post-expand">
+      <div><div class="exp-label">Hook / Title</div><input class="fi" id="pi-title-${day.key}" value="${(p.title||'').replace(/"/g,'&quot;')}" placeholder="What's the hook for this post?"/></div>
+      <div class="exp-grid">
+        <div><div class="exp-label">Status</div><select class="fi" id="pi-status-${day.key}"><option value="draft" ${status==='draft'?'selected':''}>Draft</option><option value="filming" ${status==='filming'?'selected':''}>Filming 🎥</option><option value="editing" ${status==='editing'?'selected':''}>Editing ✂️</option><option value="published" ${status==='published'?'selected':''}>Published ✅</option></select></div>
+        <div><div class="exp-label">Pillar</div><select class="fi" id="pi-pillar-${day.key}"><option ${p.pillar==='Student Life'?'selected':''}>Student Life</option><option ${p.pillar==='Creator Journey'?'selected':''}>Creator Journey</option><option ${p.pillar==='Lifestyle'?'selected':''}>Lifestyle</option><option ${p.pillar==='Faith'?'selected':''}>Faith</option></select></div>
+      </div>
+      <div><div class="exp-label">Caption</div><textarea class="fi" id="pi-caption-${day.key}" style="min-height:80px;" placeholder="Write your caption here...">${p.caption||''}</textarea><button class="copy-btn" onclick="copyField('pi-caption-${day.key}')">📋 Copy Caption</button></div>
+      <div><div class="exp-label">Script / Talking Points / B-Roll</div><textarea class="fi" id="pi-script-${day.key}" style="min-height:80px;" placeholder="Voiceover lines, b-roll notes, talking points...">${p.script||''}</textarea><button class="copy-btn" onclick="copyField('pi-script-${day.key}')">📋 Copy Script</button></div>
+      <button class="save-btn" onclick="savePost('${day.key}')">Save Post ✦</button>
+    </div>
+  </div>`;
+}
+
+function togglePost(key) { const r=document.getElementById('row-'+key); r.classList.toggle('open'); }
+
+function cycleStatus(e,key) {
+  e.stopPropagation();
+  const statuses=['draft','filming','editing','published'];
+  const p=posts[key]||{};
+  const idx=statuses.indexOf(p.status||'draft');
+  p.status=statuses[(idx+1)%statuses.length];
+  posts[key]=p; savePosts(); renderCalendar(); renderUpcoming();
+  showToast('Status → '+p.status+' ✦');
+  setTimeout(()=>{const r=document.getElementById('row-'+key);if(r)r.classList.add('open');},50);
+}
+
+function savePost(key) {
+  const p=posts[key]||{};
+  p.title=document.getElementById('pi-title-'+key).value;
+  p.status=document.getElementById('pi-status-'+key).value;
+  p.pillar=document.getElementById('pi-pillar-'+key).value;
+  p.caption=document.getElementById('pi-caption-'+key).value;
+  p.script=document.getElementById('pi-script-'+key).value;
+  posts[key]=p; savePosts(); renderCalendar(); renderUpcoming();
+  showToast('Post saved! ✦');
+  setTimeout(()=>{const r=document.getElementById('row-'+key);if(r)r.classList.add('open');},50);
+}
+
+function copyField(id) {
+  const el=document.getElementById(id); if(!el)return;
+  navigator.clipboard.writeText(el.value).then(()=>{const btn=el.nextElementSibling;const orig=btn.textContent;btn.textContent='✅ Copied!';setTimeout(()=>btn.textContent=orig,1500);});
+}
+
+// ── UPCOMING ──
+function renderUpcoming() {
+  const list=document.getElementById('upcoming-list');
+  const upcoming=[];
+  MONTHS.forEach(m=>m.weeks.forEach(w=>w.days.forEach(d=>{
+    const p=posts[d.key]||{};
+    if(p.status!=='published') upcoming.push({...d,title:p.title,status:p.status||'draft'});
+  })));
+  const next8=upcoming.slice(0,8);
+  if(!next8.length){list.innerHTML='<div style="text-align:center;padding:32px;color:var(--muted);font-size:14px;font-family:\'Playfair Display\',serif;font-style:italic;">You\'re all caught up! 🎉</div>';return;}
+  list.innerHTML=next8.map(item=>`<div class="up-item"><div class="up-date">${item.date}<br/>${item.full}</div><div class="up-ttl">${item.title||'Untitled — tap to add details'}</div><span class="up-type">${item.type}</span><span class="pill ${item.status==='published'?'pill-green':item.status==='editing'?'pill-blue':item.status==='filming'?'pill-yellow':'pill-grey'}" style="font-size:10px;">${item.status}</span></div>`).join('');
+}
+
+// ── IDEAS ──
+function filterIdeas(f,btn) {
+  ideaFilter=f;
+  document.querySelectorAll('#idea-filters .filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); renderIdeas();
+}
+function renderIdeas() {
+  const grid=document.getElementById('ideas-grid');
+  const filtered=ideaFilter==='all'?ideas:ideas.filter(i=>i.type===ideaFilter||i.pillar===ideaFilter);
+  if(!filtered.length){grid.innerHTML='<div style="text-align:center;padding:32px;color:var(--muted);font-size:14px;font-family:\'Playfair Display\',serif;font-style:italic;">No ideas here yet — tap + New Idea 💡</div>';return;}
+  grid.innerHTML=filtered.map(idea=>{
+    const bc=idea.type==='Carousel'?'yb':idea.type==='Voiceover'?'bb':'';
+    const tc='tag-'+idea.type.toLowerCase();
+    return `<div class="idea-card ${bc}"><div class="idea-title">${idea.title}</div>${idea.notes?`<div class="idea-notes">${idea.notes}</div>`:''}<div class="idea-tags"><span class="tag ${tc}">${idea.type}</span><span class="tag" style="background:var(--pink-s);color:var(--burg);">${idea.pillar}</span></div></div>`;
+  }).join('');
+}
+
+// ── MODAL ──
+function openModal() { document.getElementById('idea-modal').classList.add('open'); }
+function closeModal() { document.getElementById('idea-modal').classList.remove('open'); }
+function saveIdea() {
+  const title=document.getElementById('im-title').value.trim(); if(!title)return;
+  ideas.push({title,type:document.getElementById('im-type').value,pillar:document.getElementById('im-pillar').value,notes:document.getElementById('im-notes').value});
+  localStorage.setItem('sc2-ideas',JSON.stringify(ideas));
+  closeModal(); renderIdeas(); showToast('Idea saved! 💡');
+  document.getElementById('im-title').value=''; document.getElementById('im-notes').value='';
+}
+document.getElementById('idea-modal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+function showToast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity 0.3s';setTimeout(()=>t.remove(),300)},2200);}
+
+// ── FILTER BTN (ideas filters use same class) ──
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.addEventListener('click',function(){
+    this.closest('.filters,.tab-panel')?.querySelectorAll?.('.filter-btn')?.forEach?.(b=>b.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+document.getElementById('navDate').textContent=new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+document.getElementById('hamburger').addEventListener('click',()=>document.getElementById('mobileMenu').classList.toggle('open'));
+renderCalendar(); updateHeroStats();
+</script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Stacie — To-Do</title>
+<link rel="stylesheet" href="style.css"/>
+<style>
+.todo-add-row{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;}
+.todo-input{flex:1;min-width:200px;}
+.todo-item{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--cream);border-radius:var(--r-sm);border:1.5px solid var(--border-soft);transition:all 0.2s;animation:slideIn 0.25s ease;}
+.todo-item:hover{border-color:var(--yellow);}
+.todo-item.done{opacity:0.5;}
+.todo-item.done .ti-text{text-decoration:line-through;}
+.ti-cb{width:18px;height:18px;accent-color:var(--pink-d);cursor:pointer;flex-shrink:0;}
+.ti-text{flex:1;font-size:14px;color:var(--mid);}
+.ti-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;padding:0 4px;opacity:0;transition:opacity 0.2s;}
+.todo-item:hover .ti-del{opacity:1;}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;}
+.filter-btn{background:var(--cream);border:1.5px solid var(--border-soft);border-radius:var(--r-pill);padding:7px 16px;font-size:12px;font-weight:500;color:var(--mid);cursor:pointer;transition:all 0.2s;font-family:'DM Sans',sans-serif;}
+.filter-btn:hover,.filter-btn.active{background:linear-gradient(135deg,var(--yellow-s),var(--pink-s));border-color:var(--yellow);color:var(--charcoal);}
+.todo-footer{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid rgba(0,0,0,0.06);font-size:13px;color:var(--muted);}
+.clear-btn{background:none;border:none;color:var(--pink-d);font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.clear-btn:hover{text-decoration:underline;}
+@keyframes slideIn{from{opacity:0;transform:translateX(-10px);}to{opacity:1;transform:translateX(0);}}
+</style>
+</head>
+<body>
+<nav class="topnav">
+  <a class="nav-logo" href="index.html"><div class="nav-logo-mark">S</div><div><span class="nav-logo-name">Stacie</span><span class="nav-logo-sub">Empire OS</span></div></a>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link"><span class="nl-icon">✦</span> Overview</a>
+    <a href="goals.html" class="nav-link"><span class="nl-icon">◎</span> Goals</a>
+    <a href="content.html" class="nav-link"><span class="nl-icon">▷</span> Content</a>
+    <a href="health.html" class="nav-link"><span class="nl-icon">◇</span> Health</a>
+    <a href="finance.html" class="nav-link"><span class="nl-icon">◈</span> Finance</a>
+    <a href="school.html" class="nav-link"><span class="nl-icon">◑</span> School</a>
+    <a href="todo.html" class="nav-link active"><span class="nl-icon">□</span> To-Do</a>
+    <a href="calendar.html" class="nav-link"><span class="nl-icon">▦</span> Calendar</a>
+  </div>
+  <div class="nav-right"><span class="nav-date" id="navDate"></span><div class="nav-avatar">SJ</div><button class="hamburger" id="hamburger">☰</button></div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html" class="nav-link">✦ Overview</a><a href="goals.html" class="nav-link">◎ Goals</a>
+  <a href="content.html" class="nav-link">▷ Content</a><a href="health.html" class="nav-link">◇ Health</a>
+  <a href="finance.html" class="nav-link">◈ Finance</a><a href="school.html" class="nav-link">◑ School</a>
+  <a href="todo.html" class="nav-link active">□ To-Do</a><a href="calendar.html" class="nav-link">▦ Calendar</a>
+</div>
+<div class="hero-strip">
+  <div class="hero-text"><h1>To-Do <em>List</em></h1><p>Get it out of your head. Get it on the list. Get it done.</p></div>
+</div>
+<div class="page-wrap">
+  <div class="card">
+    <div class="todo-add-row">
+      <input class="fi todo-input" id="todo-input" placeholder="Add a task... (press Enter)" onkeydown="if(event.key==='Enter')addTodo()"/>
+      <select class="fi" id="todo-cat" style="max-width:160px;">
+        <option value="content">📱 Content</option>
+        <option value="school">🎓 School</option>
+        <option value="health">✨ Health</option>
+        <option value="finance">💰 Finance</option>
+        <option value="belleeclat">💄 BelleÉclat</option>
+        <option value="personal">🌸 Personal</option>
+      </select>
+      <button class="btn btn-primary" onclick="addTodo()">+ Add Task</button>
+    </div>
+    <div class="filters">
+      <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+      <button class="filter-btn" onclick="setFilter('content',this)">📱 Content</button>
+      <button class="filter-btn" onclick="setFilter('school',this)">🎓 School</button>
+      <button class="filter-btn" onclick="setFilter('health',this)">✨ Health</button>
+      <button class="filter-btn" onclick="setFilter('finance',this)">💰 Finance</button>
+      <button class="filter-btn" onclick="setFilter('belleeclat',this)">💄 BelleÉclat</button>
+      <button class="filter-btn" onclick="setFilter('personal',this)">🌸 Personal</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;" id="todo-list"></div>
+    <div class="todo-footer">
+      <span id="todo-count">0 tasks remaining</span>
+      <button class="clear-btn" onclick="clearDone()">Clear completed</button>
+    </div>
+  </div>
+</div>
+<nav class="mobile-nav">
+  <a href="index.html" class="mn-item"><span class="mn-icon">✦</span>Home</a>
+  <a href="goals.html" class="mn-item"><span class="mn-icon">◎</span>Goals</a>
+  <a href="content.html" class="mn-item"><span class="mn-icon">▷</span>Content</a>
+  <a href="health.html" class="mn-item"><span class="mn-icon">◇</span>Health</a>
+  <a href="finance.html" class="mn-item"><span class="mn-icon">◈</span>Finance</a>
+  <a href="school.html" class="mn-item"><span class="mn-icon">◑</span>School</a>
+  <a href="todo.html" class="mn-item active"><span class="mn-icon">□</span>To-Do</a>
+  <a href="calendar.html" class="mn-item"><span class="mn-icon">▦</span>Cal</a>
+</nav>
+<script>
+let todos=JSON.parse(localStorage.getItem('sc_todos')||'[]');
+let currentFilter='all';
+const catLabels={content:'📱 Content',school:'🎓 School',health:'✨ Health',finance:'💰 Finance',belleeclat:'💄 BelleÉclat',personal:'🌸 Personal'};
+const catColors={content:'pill-pink',school:'pill-blue',health:'pill-green',finance:'pill-yellow',belleeclat:'pill-burg',personal:'pill-grey'};
+
+function addTodo(){const text=document.getElementById('todo-input').value.trim();const cat=document.getElementById('todo-cat').value;if(!text)return;todos.push({id:Date.now(),text,cat,done:false});document.getElementById('todo-input').value='';localStorage.setItem('sc_todos',JSON.stringify(todos));renderTodos();}
+function toggleTodo(id){const t=todos.find(t=>t.id===id);if(t){t.done=!t.done;localStorage.setItem('sc_todos',JSON.stringify(todos));renderTodos();}}
+function deleteTodo(id){todos=todos.filter(t=>t.id!==id);localStorage.setItem('sc_todos',JSON.stringify(todos));renderTodos();}
+function clearDone(){todos=todos.filter(t=>!t.done);localStorage.setItem('sc_todos',JSON.stringify(todos));renderTodos();}
+function setFilter(f,btn){currentFilter=f;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderTodos();}
+
+function renderTodos(){
+  const list=document.getElementById('todo-list');
+  const filtered=currentFilter==='all'?todos:todos.filter(t=>t.cat===currentFilter);
+  if(!filtered.length){list.innerHTML='<div style="text-align:center;color:var(--muted);padding:32px;font-size:14px;font-family:\'Playfair Display\',serif;font-style:italic;">Nothing here yet ✦</div>';document.getElementById('todo-count').textContent='0 tasks remaining';return;}
+  list.innerHTML='';
+  filtered.forEach(todo=>{
+    const div=document.createElement('div');div.className='todo-item'+(todo.done?' done':'');
+    div.innerHTML=`<input type="checkbox" class="ti-cb" ${todo.done?'checked':''}><span class="ti-text">${todo.text}</span><span class="pill ${catColors[todo.cat]}" style="font-size:10px;">${catLabels[todo.cat]}</span><button class="ti-del" title="Delete">×</button>`;
+    div.querySelector('.ti-cb').addEventListener('change',()=>toggleTodo(todo.id));
+    div.querySelector('.ti-del').addEventListener('click',()=>deleteTodo(todo.id));
+    list.appendChild(div);
+  });
+  const remaining=todos.filter(t=>!t.done).length;
+  document.getElementById('todo-count').textContent=remaining+' task'+(remaining!==1?'s':'')+' remaining';
+}
+document.getElementById('navDate').textContent=new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+document.getElementById('hamburger').addEventListener('click',()=>document.getElementById('mobileMenu').classList.toggle('open'));
+renderTodos();
+</script>
+</body>
+</html>
